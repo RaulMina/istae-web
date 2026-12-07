@@ -11,6 +11,7 @@ use Exception;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 class ProyectoController extends Controller
 {
@@ -142,6 +143,11 @@ class ProyectoController extends Controller
             }
 
 
+        $request->validate([
+            'img_autor' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:5120',
+            'file_proyect' => 'nullable|file|mimes:pdf|max:51200',
+        ]);
+
             $Proyecto = new Proyecto();
           
             $Proyecto->name_py =$request->input('name_py');
@@ -153,16 +159,16 @@ class ProyectoController extends Controller
              if ($request->hasFile('img_autor') && $request->file('img_autor')->isValid()) {
 
                 $file = $request->file('img_autor');
-                $fileName = time() . '_' . $file->getClientOriginalName();
-                $file->move(base_path('../img_autor/' ."proyect"), $fileName); // Copiar el archivo a la carpeta "public/uploads"
+                $fileName = time() . '_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $file->extension();
+                $file->move(public_path('img_autor/proyect'), $fileName); // Copiar el archivo a la carpeta "public/uploads"
                 $Proyecto->img_autor = 'img_autor/' .  "proyect". '/' . $fileName;
             }
 
             if ($request->hasFile('file_proyect') && $request->file('file_proyect')->isValid()) {
 
                 $file = $request->file('file_proyect');
-                $fileName = time() . '_' . $file->getClientOriginalName();
-                $file->move(base_path('../uploads/' ."proyect"), $fileName); // Copiar el archivo a la carpeta "public/uploads"
+                $fileName = time() . '_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $file->extension();
+                $file->move(public_path('uploads/proyect'), $fileName); // Copiar el archivo a la carpeta "public/uploads"
                 $Proyecto->link_py = 'uploads/' .  "proyect". '/' . $fileName;
             }else{
                 $Proyecto->link_py =$request->input('link_py');
@@ -220,6 +226,11 @@ $datos =  Proyecto::findOrFail($id);
             return redirect('/');
         }
 
+        $request->validate([
+            'img_autor' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:5120',
+            'file_proyect' => 'nullable|file|mimes:pdf|max:51200',
+        ]);
+
         $Proyecto = Proyecto::findOrFail($id);
           
         $Proyecto->name_py =$request->input('name_py');
@@ -238,8 +249,8 @@ $datos =  Proyecto::findOrFail($id);
                 }
             }
                 $file = $request->file('img_autor');
-                $fileName = time() . '_' . $file->getClientOriginalName();
-                $file->move(base_path('../img_autor/' ."proyect"), $fileName); // Copiar el archivo a la carpeta "public/uploads"
+                $fileName = time() . '_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $file->extension();
+                $file->move(public_path('img_autor/proyect'), $fileName); // Copiar el archivo a la carpeta "public/uploads"
                 $Proyecto->img_autor = 'img_autor/' .  "proyect". '/' . $fileName;
             }
         
@@ -252,8 +263,8 @@ $datos =  Proyecto::findOrFail($id);
                 }
             }
             $file = $request->file('file_proyect');
-            $fileName = time() . '_' . $file->getClientOriginalName();
-            $file->move(base_path('../uploads/' ."proyect"), $fileName); // Copiar el archivo a la carpeta "public/uploads"
+            $fileName = time() . '_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $file->extension();
+            $file->move(public_path('uploads/proyect'), $fileName); // Copiar el archivo a la carpeta "public/uploads"
             $Proyecto->link_py = 'uploads/' ."proyect" . '/' . $fileName;
         }else{
             if(!empty($request->input('link_py'))){
@@ -288,14 +299,14 @@ $datos =  Proyecto::findOrFail($id);
                 $dato = Proyecto::findOrFail($id);
 
                 if (!empty($dato->link_py)) {
-                    $rutaImagen = base_path('../'.$dato->link_py);
+                    $rutaImagen = public_path($dato->link_py);
                     if (File::exists($rutaImagen)) {
                         File::delete($rutaImagen); // Elimina la imagen
     
                     }
                 }
                 if (!empty($dato->img_autor)) {
-                    $rutaImagen = base_path('../'.$dato->img_autor);
+                    $rutaImagen = public_path($dato->img_autor);
                     if (File::exists($rutaImagen)) {
                         File::delete($rutaImagen); // Elimina la imagen
     

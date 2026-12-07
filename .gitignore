@@ -31,5 +31,6 @@ check-composer.php
 
 # Runtime-uploaded content (grows over time, not source code)
 /public/uploads
+/public/img_autor
 /public/assets/chat-knowledge
 /public/assets/img/chat
