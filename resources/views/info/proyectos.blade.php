@@ -294,51 +294,123 @@
 
 @else
 
-    <!-- Se conserva el contenido dinámico de Artículos Científicos -->
-    <section class="articles-list-section">
-        <div class="container">
-            <div class="mb-4">
-                <input type="text"
-                       id="searchInput"
-                       class="form-control form-control-lg shadow-sm"
-                       placeholder="Buscar..."
-                       oninput="filterCards()">
-            </div>
+    {{-- Artículos científicos (contenido dinámico registrado desde /proyectos) --}}
+    @php
+        $articulos = $matriz['datos'] ?? collect();
+    @endphp
 
-            <div class="row" id="normativasContainer">
-                @foreach ($matriz['datos'] as $dato)
-                    <div class="col-lg-3 col-md-4 col-sm-6 mb-4 normativa-card">
-                        <div class="card h-100 shadow-sm p-3 d-flex flex-column justify-content-between">
-                            @if (!empty($dato->img_autor))
-                                <div class="text-center">
-                                    <img src="{{ asset($dato->img_autor) }}"
-                                         alt="Imagen del autor"
-                                         class="rounded-circle img_tablerd"
-                                         style="width: 50px; height: 50px; object-fit: cover;">
+    <main class="research-page">
+        <!-- Encabezado -->
+        <section class="research-hero">
+            <div class="container text-center" data-aos="fade-up">
+                <span class="research-kicker">Investigación ISTAE</span>
+                <h1>Artículos científicos</h1>
+                <p>
+                    Producción científica de docentes y estudiantes del Instituto Superior
+                    Tecnológico Alberto Enríquez, publicada en revistas académicas con
+                    filiación institucional.
+                </p>
+
+                <div class="articles-stat">
+                    <i class="bi bi-journal-richtext" aria-hidden="true"></i>
+                    <strong>{{ $articulos->count() }}</strong>
+                    <span>{{ $articulos->count() === 1 ? 'publicación' : 'publicaciones' }}</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Buscador -->
+        <section class="journal-search-section">
+            <div class="container">
+                <div class="journal-search" data-aos="fade-up">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <input type="search"
+                           id="searchInput"
+                           placeholder="Buscar por título, autor, revista o tema..."
+                           aria-label="Buscar artículos científicos"
+                           oninput="filterCards()">
+                </div>
+            </div>
+        </section>
+
+        <!-- Listado -->
+        <section class="articles-section">
+            <div class="container">
+                <div class="row g-4" id="articlesContainer">
+                    @foreach ($articulos as $index => $dato)
+                        @php
+                            $enlace = (string) $dato->link_py;
+                            $esExterno = \Illuminate\Support\Str::startsWith($enlace, ['http://', 'https://']);
+                            $esDoi = \Illuminate\Support\Str::contains($enlace, 'doi.org');
+                            $url = $esExterno ? $enlace : asset($enlace);
+                        @endphp
+
+                        <div class="col-lg-6 article-card">
+                            <article class="article-item h-100"
+                                     data-aos="fade-up"
+                                     data-aos-delay="{{ ($index % 2 + 1) * 100 }}">
+                                <div class="article-head">
+                                    @if (!empty($dato->img_autor))
+                                        <img src="{{ asset($dato->img_autor) }}"
+                                             alt="Autor del artículo"
+                                             class="article-avatar"
+                                             loading="lazy"
+                                             onerror="this.replaceWith(Object.assign(document.createElement('span'), {className: 'article-icon', innerHTML: '<i class=&quot;bi bi-file-earmark-text&quot;></i>'}))">
+                                    @else
+                                        <span class="article-icon" aria-hidden="true">
+                                            <i class="bi bi-file-earmark-text"></i>
+                                        </span>
+                                    @endif
+
+                                    <div class="article-tags">
+                                        <span class="article-badge">Artículo científico</span>
+                                        @if ($dato->created_at)
+                                            <span class="article-year">
+                                                <i class="bi bi-calendar3"></i> {{ $dato->created_at->format('Y') }}
+                                            </span>
+                                        @endif
+                                    </div>
                                 </div>
-                            @endif
 
-                            <h4 class="text-center text-dark fw-bold mb-3"
-                                style="font-size: 1.25rem;">
-                                {{ $dato->name_py }}
-                            </h4>
+                                <h3 class="article-title">{{ $dato->name_py }}</h3>
 
-                            <p class="text-muted text-justify small mb-4 student-name">
-                                {{ $dato->detalle_py }}
-                            </p>
+                                @if (!empty($dato->detalle_py))
+                                    <p class="article-summary">{{ $dato->detalle_py }}</p>
+                                    <button type="button" class="article-more" onclick="toggleSummary(this)" hidden>
+                                        Leer más <i class="bi bi-chevron-down"></i>
+                                    </button>
+                                @endif
 
-                            <a href="{{ $dato->link_py }}"
-                               class="btn btn-outline-danger btn-sm mx-auto mt-auto"
-                               target="_blank"
-                               rel="noopener noreferrer">
-                                <i class="bi bi-eye"></i> Ver
-                            </a>
+                                @if (!empty($enlace))
+                                    <div class="article-footer">
+                                        <a href="{{ $url }}"
+                                           class="institutional-btn"
+                                           target="_blank"
+                                           rel="noopener noreferrer">
+                                            @if ($esDoi)
+                                                <i class="bi bi-link-45deg"></i> Ver en la revista (DOI)
+                                            @elseif ($esExterno)
+                                                <i class="bi bi-box-arrow-up-right"></i> Ver artículo
+                                            @else
+                                                <i class="bi bi-file-earmark-pdf"></i> Ver artículo (PDF)
+                                            @endif
+                                        </a>
+                                    </div>
+                                @endif
+                            </article>
                         </div>
-                    </div>
-                @endforeach
+                    @endforeach
+                </div>
+
+                <div id="noResults" class="no-results" @if ($articulos->count() > 0) hidden @endif>
+                    <i class="bi bi-search"></i>
+                    <h3>No se encontraron artículos</h3>
+                    <p>Prueba con otro título, autor, revista o tema.</p>
+                </div>
             </div>
-        </div>
-    </section>
+        </section>
+    </main>
+
 
 @endif
 
@@ -812,6 +884,162 @@
         }
 
     }
+    /* ===== Artículos científicos ===== */
+    .articles-stat {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 1.8rem;
+        padding: 0.6rem 1.3rem;
+        background-color: #ffffff;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        border-radius: 999px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+        color: var(--default-color);
+    }
+
+    .articles-stat i {
+        color: var(--accent-color);
+        font-size: 1.15rem;
+    }
+
+    .articles-stat strong {
+        color: var(--heading-color);
+        font-size: 1.2rem;
+    }
+
+    .articles-section {
+        padding: 1rem 0 4.5rem;
+    }
+
+    .article-item {
+        display: flex;
+        flex-direction: column;
+        padding: 1.6rem 1.7rem;
+        background-color: #ffffff;
+        border: 1px solid rgba(0, 0, 0, 0.07);
+        border-left: 4px solid var(--accent-color);
+        border-radius: 12px;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.07);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .article-item:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.11);
+    }
+
+    .article-head {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        margin-bottom: 1rem;
+    }
+
+    .article-avatar,
+    .article-icon {
+        flex-shrink: 0;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+    }
+
+    .article-avatar {
+        object-fit: cover;
+        border: 2px solid color-mix(in srgb, var(--accent-color), transparent 60%);
+    }
+
+    .article-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background-color: color-mix(in srgb, var(--accent-color), transparent 88%);
+        color: var(--heading-color);
+        font-size: 1.4rem;
+    }
+
+    .article-tags {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .article-badge {
+        padding: 0.25rem 0.7rem;
+        background-color: color-mix(in srgb, var(--heading-color), transparent 90%);
+        border-radius: 999px;
+        color: var(--heading-color);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .article-year {
+        color: color-mix(in srgb, var(--default-color), transparent 30%);
+        font-size: 0.85rem;
+    }
+
+    .article-title {
+        margin-bottom: 0.8rem;
+        color: var(--heading-color);
+        font-size: 1.15rem;
+        font-weight: 700;
+        line-height: 1.45;
+    }
+
+    .article-summary {
+        display: -webkit-box;
+        margin-bottom: 0.3rem;
+        overflow: hidden;
+        -webkit-line-clamp: 4;
+        -webkit-box-orient: vertical;
+        color: var(--default-color);
+        font-size: 0.95rem;
+        line-height: 1.7;
+        text-align: justify;
+    }
+
+    .article-summary.is-open {
+        display: block;
+        -webkit-line-clamp: unset;
+    }
+
+    .article-more {
+        align-self: flex-start;
+        padding: 0;
+        margin-bottom: 0.5rem;
+        background: none;
+        border: 0;
+        color: var(--accent-color);
+        font-size: 0.88rem;
+        font-weight: 600;
+    }
+
+    .article-more i {
+        transition: transform 0.2s ease;
+    }
+
+    .article-more.is-open i {
+        transform: rotate(180deg);
+    }
+
+    .article-footer {
+        margin-top: auto;
+        padding-top: 1.1rem;
+        border-top: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    @media (max-width: 576px) {
+        .article-item {
+            padding: 1.3rem 1.2rem;
+        }
+
+        .article-summary {
+            text-align: left;
+        }
+    }
 </style>
 
 <script>
@@ -829,7 +1057,8 @@
 
         const searchTerm = normalizeText(input.value.trim());
         const journalCards = document.querySelectorAll('.journal-card');
-        const articleCards = document.querySelectorAll('.normativa-card');
+        const articleCards = document.querySelectorAll('.article-card');
+        let visibleArticles = 0;
         let visibleJournals = 0;
 
         journalCards.forEach((card) => {
@@ -844,8 +1073,12 @@
         });
 
         articleCards.forEach((card) => {
-            const searchableText = normalizeText(card.textContent);
-            card.style.display = searchableText.includes(searchTerm) ? '' : 'none';
+            const isVisible = normalizeText(card.textContent).includes(searchTerm);
+            card.style.display = isVisible ? '' : 'none';
+
+            if (isVisible) {
+                visibleArticles++;
+            }
         });
 
         const noResults = document.getElementById('noResults');
@@ -853,7 +1086,30 @@
         if (noResults && journalCards.length > 0) {
             noResults.hidden = visibleJournals !== 0;
         }
+
+        if (noResults && articleCards.length > 0) {
+            noResults.hidden = visibleArticles !== 0;
+        }
     }
+
+    // "Leer más" solo aparece cuando el resumen es más largo que 4 líneas.
+    function toggleSummary(button) {
+        const summary = button.previousElementSibling;
+        const isOpen = summary.classList.toggle('is-open');
+
+        button.classList.toggle('is-open', isOpen);
+        button.innerHTML = (isOpen ? 'Leer menos' : 'Leer más') + ' <i class="bi bi-chevron-down"></i>';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.article-summary').forEach((summary) => {
+            const button = summary.nextElementSibling;
+
+            if (button && summary.scrollHeight > summary.clientHeight + 2) {
+                button.hidden = false;
+            }
+        });
+    });
 </script>
 
 @endsection
