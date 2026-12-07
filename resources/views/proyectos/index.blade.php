@@ -41,6 +41,7 @@
     <tr>
       <th>ID</th>
       <th>Categoria</th>
+      <th>Autoría</th>
       <th>Titulo</th>
       <th>Descripcion</th>
       <th>Imagen de Autor</th>
@@ -55,6 +56,7 @@
     <tr>
     <td><input type="text" value="{{ $dato['id'] }}"> </td>
     <td><input type="text" value="{{ $dato['tipo_trabajo'] }}"> </td>
+    <td>{{ $dato['tipo_trabajo'] === 'Artículos Científicos' ? ($dato['autoria'] ?? 'Docente') : '—' }}</td>
       <td><input type="text" value="{{ $dato['name_py'] }}"> </td>
       <td><input type="text" value=" {{ $dato['detalle_py'] }}"></td>
       <td><img src="../../{{ $dato['img_autor'] }}" alt="Profile" class="rounded-circle img_tablerd" style="width:50px;"></td>
