@@ -14,6 +14,7 @@ class Proyecto extends Model
         'link_py',
         'id_users',
         'tipo_trabajo',
+        'autoria',
         'img_autor',
         
     ];

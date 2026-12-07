@@ -50,6 +50,29 @@
 <option value="Proyectos">Proyectos</option>
 </select>
 </div>
+                            <!-- Autoría: define la sección donde aparece el artículo en el sitio -->
+                            <div class="form-group mb-3" id="autoria_group">
+                                <label><strong>Autoría del artículo:</strong></label><br>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="autoria" id="autoria_docente" value="Docente" @checked(($datos->autoria ?? 'Docente') === 'Docente')>
+                                    <label class="form-check-label" for="autoria_docente">Docente</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="autoria" id="autoria_estudiante" value="Estudiante" @checked(($datos->autoria ?? 'Docente') === 'Estudiante')>
+                                    <label class="form-check-label" for="autoria_estudiante">Estudiante</label>
+                                </div>
+                                <small class="form-text text-muted">Define si aparece en "Publicaciones de docentes" o en "Publicaciones de estudiantes".</small>
+                            </div>
+                            <script>
+                                (function () {
+                                    const categoria = document.getElementById('tipo_trabajo');
+                                    const grupo = document.getElementById('autoria_group');
+                                    const actualizar = () => { grupo.style.display = categoria.value === 'Artículos Científicos' ? '' : 'none'; };
+                                    categoria.addEventListener('change', actualizar);
+                                    actualizar();
+                                })();
+                            </script>
+
 <div class="form-group">
 <label for="name_py">Titulo</label>
 <input type="text" name="name_py" id="name_py" class="form-control" value="{{$datos->name_py}}" placeholder="" required autofocus>

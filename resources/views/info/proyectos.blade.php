@@ -297,6 +297,22 @@
     {{-- Artículos científicos (contenido dinámico registrado desde /proyectos) --}}
     @php
         $articulos = $matriz['datos'] ?? collect();
+        $grupos = [
+            [
+                'clave' => 'docentes',
+                'titulo' => 'Publicaciones de docentes',
+                'subtitulo' => 'Investigación desarrollada por el personal docente del ISTAE',
+                'icono' => 'bi-person-badge',
+                'items' => $articulos->filter(fn ($a) => ($a->autoria ?? 'Docente') !== 'Estudiante'),
+            ],
+            [
+                'clave' => 'estudiantes',
+                'titulo' => 'Publicaciones de estudiantes',
+                'subtitulo' => 'Trabajos de titulación y proyectos académicos en modalidad de artículo científico',
+                'icono' => 'bi-mortarboard',
+                'items' => $articulos->filter(fn ($a) => ($a->autoria ?? 'Docente') === 'Estudiante'),
+            ],
+        ];
     @endphp
 
     <main class="research-page">
@@ -311,10 +327,17 @@
                     filiación institucional.
                 </p>
 
-                <div class="articles-stat">
-                    <i class="bi bi-journal-richtext" aria-hidden="true"></i>
-                    <strong>{{ $articulos->count() }}</strong>
-                    <span>{{ $articulos->count() === 1 ? 'publicación' : 'publicaciones' }}</span>
+                <!-- Filtro por autoría -->
+                <div class="authorship-tabs" role="tablist" aria-label="Filtrar por autoría">
+                    <button type="button" class="authorship-tab active" data-filter="todos" onclick="filterAuthorship(this)">
+                        <i class="bi bi-grid"></i> Todos <span class="count">{{ $articulos->count() }}</span>
+                    </button>
+                    @foreach ($grupos as $grupo)
+                        <button type="button" class="authorship-tab" data-filter="{{ $grupo['clave'] }}" onclick="filterAuthorship(this)">
+                            <i class="bi {{ $grupo['icono'] }}"></i> {{ ucfirst($grupo['clave']) }}
+                            <span class="count">{{ $grupo['items']->count() }}</span>
+                        </button>
+                    @endforeach
                 </div>
             </div>
         </section>
@@ -333,74 +356,94 @@
             </div>
         </section>
 
-        <!-- Listado -->
+        <!-- Listado por autoría -->
         <section class="articles-section">
             <div class="container">
-                <div class="row g-4" id="articlesContainer">
-                    @foreach ($articulos as $index => $dato)
-                        @php
-                            $enlace = (string) $dato->link_py;
-                            $esExterno = \Illuminate\Support\Str::startsWith($enlace, ['http://', 'https://']);
-                            $esDoi = \Illuminate\Support\Str::contains($enlace, 'doi.org');
-                            $url = $esExterno ? $enlace : asset($enlace);
-                        @endphp
-
-                        <div class="col-lg-6 article-card">
-                            <article class="article-item h-100"
-                                     data-aos="fade-up"
-                                     data-aos-delay="{{ ($index % 2 + 1) * 100 }}">
-                                <div class="article-head">
-                                    @if (!empty($dato->img_autor))
-                                        <img src="{{ asset($dato->img_autor) }}"
-                                             alt="Autor del artículo"
-                                             class="article-avatar"
-                                             loading="lazy"
-                                             onerror="this.replaceWith(Object.assign(document.createElement('span'), {className: 'article-icon', innerHTML: '<i class=&quot;bi bi-file-earmark-text&quot;></i>'}))">
-                                    @else
-                                        <span class="article-icon" aria-hidden="true">
-                                            <i class="bi bi-file-earmark-text"></i>
-                                        </span>
-                                    @endif
-
-                                    <div class="article-tags">
-                                        <span class="article-badge">Artículo científico</span>
-                                        @if ($dato->created_at)
-                                            <span class="article-year">
-                                                <i class="bi bi-calendar3"></i> {{ $dato->created_at->format('Y') }}
-                                            </span>
-                                        @endif
-                                    </div>
+                @foreach ($grupos as $grupo)
+                    @if ($grupo['items']->count() > 0)
+                        <div class="authorship-block" data-group="{{ $grupo['clave'] }}">
+                            <div class="authorship-heading" data-aos="fade-up">
+                                <span class="authorship-heading-icon" aria-hidden="true">
+                                    <i class="bi {{ $grupo['icono'] }}"></i>
+                                </span>
+                                <div>
+                                    <h2>{{ $grupo['titulo'] }}</h2>
+                                    <p>{{ $grupo['subtitulo'] }}</p>
                                 </div>
+                            </div>
 
-                                <h3 class="article-title">{{ $dato->name_py }}</h3>
+                            <div class="row g-4">
+                                @foreach ($grupo['items']->values() as $index => $dato)
+                                    @php
+                                        $enlace = (string) $dato->link_py;
+                                        $esExterno = \Illuminate\Support\Str::startsWith($enlace, ['http://', 'https://']);
+                                        $esDoi = \Illuminate\Support\Str::contains($enlace, 'doi.org');
+                                        $url = $esExterno ? $enlace : asset($enlace);
+                                        $esEstudiante = $grupo['clave'] === 'estudiantes';
+                                    @endphp
 
-                                @if (!empty($dato->detalle_py))
-                                    <p class="article-summary">{{ $dato->detalle_py }}</p>
-                                    <button type="button" class="article-more" onclick="toggleSummary(this)" hidden>
-                                        Leer más <i class="bi bi-chevron-down"></i>
-                                    </button>
-                                @endif
+                                    <div class="col-lg-6 article-card">
+                                        <article class="article-item h-100"
+                                                 data-aos="fade-up"
+                                                 data-aos-delay="{{ ($index % 2 + 1) * 100 }}">
+                                            <div class="article-head">
+                                                @if (!empty($dato->img_autor))
+                                                    <img src="{{ asset($dato->img_autor) }}"
+                                                         alt="Autor del artículo"
+                                                         class="article-avatar"
+                                                         loading="lazy"
+                                                         onerror="this.replaceWith(Object.assign(document.createElement('span'), {className: 'article-icon', innerHTML: '<i class=&quot;bi bi-file-earmark-text&quot;></i>'}))">
+                                                @else
+                                                    <span class="article-icon" aria-hidden="true">
+                                                        <i class="bi bi-file-earmark-text"></i>
+                                                    </span>
+                                                @endif
 
-                                @if (!empty($enlace))
-                                    <div class="article-footer">
-                                        <a href="{{ $url }}"
-                                           class="institutional-btn"
-                                           target="_blank"
-                                           rel="noopener noreferrer">
-                                            @if ($esDoi)
-                                                <i class="bi bi-link-45deg"></i> Ver en la revista (DOI)
-                                            @elseif ($esExterno)
-                                                <i class="bi bi-box-arrow-up-right"></i> Ver artículo
-                                            @else
-                                                <i class="bi bi-file-earmark-pdf"></i> Ver artículo (PDF)
+                                                <div class="article-tags">
+                                                    <span class="author-chip {{ $esEstudiante ? 'estudiante' : 'docente' }}">
+                                                        <i class="bi {{ $esEstudiante ? 'bi-mortarboard' : 'bi-person-badge' }}"></i>
+                                                        {{ $esEstudiante ? 'Estudiante' : 'Docente' }}
+                                                    </span>
+                                                    @if ($dato->created_at)
+                                                        <span class="article-year">
+                                                            <i class="bi bi-calendar3"></i> {{ $dato->created_at->format('Y') }}
+                                                        </span>
+                                                    @endif
+                                                </div>
+                                            </div>
+
+                                            <h3 class="article-title">{{ $dato->name_py }}</h3>
+
+                                            @if (!empty($dato->detalle_py))
+                                                <p class="article-summary">{{ $dato->detalle_py }}</p>
+                                                <button type="button" class="article-more" onclick="toggleSummary(this)" hidden>
+                                                    Leer más <i class="bi bi-chevron-down"></i>
+                                                </button>
                                             @endif
-                                        </a>
+
+                                            @if (!empty($enlace))
+                                                <div class="article-footer">
+                                                    <a href="{{ $url }}"
+                                                       class="institutional-btn"
+                                                       target="_blank"
+                                                       rel="noopener noreferrer">
+                                                        @if ($esDoi)
+                                                            <i class="bi bi-link-45deg"></i> Ver en la revista (DOI)
+                                                        @elseif ($esExterno)
+                                                            <i class="bi bi-box-arrow-up-right"></i> Ver artículo
+                                                        @else
+                                                            <i class="bi bi-file-earmark-pdf"></i> Ver artículo (PDF)
+                                                        @endif
+                                                    </a>
+                                                </div>
+                                            @endif
+                                        </article>
                                     </div>
-                                @endif
-                            </article>
+                                @endforeach
+                            </div>
                         </div>
-                    @endforeach
-                </div>
+                    @endif
+                @endforeach
 
                 <div id="noResults" class="no-results" @if ($articulos->count() > 0) hidden @endif>
                     <i class="bi bi-search"></i>
@@ -1040,6 +1083,116 @@
             text-align: left;
         }
     }
+    /* ===== Secciones por autoría ===== */
+    .authorship-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.6rem;
+        margin-top: 1.8rem;
+    }
+
+    .authorship-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.55rem 1.2rem;
+        background-color: #ffffff;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        border-radius: 999px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+        color: var(--default-color);
+        font-size: 0.92rem;
+        font-weight: 600;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .authorship-tab .count {
+        display: inline-flex;
+        justify-content: center;
+        min-width: 1.6rem;
+        padding: 0 0.4rem;
+        background-color: color-mix(in srgb, var(--heading-color), transparent 90%);
+        border-radius: 999px;
+        color: var(--heading-color);
+        font-size: 0.78rem;
+    }
+
+    .authorship-tab:hover {
+        color: var(--heading-color);
+    }
+
+    .authorship-tab.active {
+        background-color: var(--heading-color);
+        border-color: var(--heading-color);
+        color: #ffffff;
+    }
+
+    .authorship-tab.active .count {
+        background-color: rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+    }
+
+    .authorship-block {
+        margin-bottom: 3rem;
+    }
+
+    .authorship-heading {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        margin-bottom: 1.4rem;
+        padding-bottom: 0.8rem;
+        border-bottom: 2px solid color-mix(in srgb, var(--accent-color), transparent 70%);
+    }
+
+    .authorship-heading-icon {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        background-color: var(--accent-color);
+        border-radius: 12px;
+        color: #ffffff;
+        font-size: 1.3rem;
+    }
+
+    .authorship-heading h2 {
+        margin: 0;
+        color: var(--heading-color);
+        font-size: 1.45rem;
+        font-weight: 700;
+    }
+
+    .authorship-heading p {
+        margin: 0;
+        color: color-mix(in srgb, var(--default-color), transparent 25%);
+        font-size: 0.9rem;
+    }
+
+    .author-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.25rem 0.7rem;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .author-chip.docente {
+        background-color: color-mix(in srgb, var(--heading-color), transparent 88%);
+        color: var(--heading-color);
+    }
+
+    .author-chip.estudiante {
+        background-color: color-mix(in srgb, #16a34a, transparent 88%);
+        color: #15803d;
+    }
 </style>
 
 <script>
@@ -1072,13 +1225,24 @@
             }
         });
 
-        articleCards.forEach((card) => {
-            const isVisible = normalizeText(card.textContent).includes(searchTerm);
-            card.style.display = isVisible ? '' : 'none';
+        const activeTab = document.querySelector('.authorship-tab.active');
+        const activeGroup = activeTab ? activeTab.dataset.filter : 'todos';
 
-            if (isVisible) {
-                visibleArticles++;
-            }
+        document.querySelectorAll('.authorship-block').forEach((block) => {
+            const groupVisible = activeGroup === 'todos' || block.dataset.group === activeGroup;
+            let visibleInBlock = 0;
+
+            block.querySelectorAll('.article-card').forEach((card) => {
+                const isVisible = groupVisible && normalizeText(card.textContent).includes(searchTerm);
+                card.style.display = isVisible ? '' : 'none';
+
+                if (isVisible) {
+                    visibleInBlock++;
+                    visibleArticles++;
+                }
+            });
+
+            block.style.display = visibleInBlock > 0 ? '' : 'none';
         });
 
         const noResults = document.getElementById('noResults');
@@ -1090,6 +1254,12 @@
         if (noResults && articleCards.length > 0) {
             noResults.hidden = visibleArticles !== 0;
         }
+    }
+
+    function filterAuthorship(button) {
+        document.querySelectorAll('.authorship-tab').forEach((tab) => tab.classList.remove('active'));
+        button.classList.add('active');
+        filterCards();
     }
 
     // "Leer más" solo aparece cuando el resumen es más largo que 4 líneas.

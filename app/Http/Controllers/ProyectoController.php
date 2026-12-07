@@ -146,6 +146,7 @@ class ProyectoController extends Controller
         $request->validate([
             'img_autor' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:5120',
             'file_proyect' => 'nullable|file|mimes:pdf|max:51200',
+            'autoria' => 'nullable|in:Docente,Estudiante',
         ]);
 
             $Proyecto = new Proyecto();
@@ -154,6 +155,7 @@ class ProyectoController extends Controller
             $Proyecto->detalle_py =$request->input('detalle_py');
             $Proyecto->id_users =$request->input('id_users');
             $Proyecto->tipo_trabajo =$request->input('tipo_trabajo');
+            $Proyecto->autoria = $request->input('autoria', 'Docente');
 
           
              if ($request->hasFile('img_autor') && $request->file('img_autor')->isValid()) {
@@ -229,6 +231,7 @@ $datos =  Proyecto::findOrFail($id);
         $request->validate([
             'img_autor' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:5120',
             'file_proyect' => 'nullable|file|mimes:pdf|max:51200',
+            'autoria' => 'nullable|in:Docente,Estudiante',
         ]);
 
         $Proyecto = Proyecto::findOrFail($id);
@@ -239,6 +242,7 @@ $datos =  Proyecto::findOrFail($id);
         $Proyecto->id_users =$request->input('id_users');
 
         $Proyecto->tipo_trabajo =$request->input('tipo_trabajo');
+        $Proyecto->autoria = $request->input('autoria', $Proyecto->autoria ?? 'Docente');
 
           
              if ($request->hasFile('img_autor') && $request->file('img_autor')->isValid()) {
