@@ -204,7 +204,7 @@ class UserController extends Controller
 
                 $file = $request->file('img');
                 $fileName = time() . '_' . $file->getClientOriginalName();
-                $file->move( base_path('../uploads/' . $user->mail), $fileName);
+                $file->move( public_path('uploads/' . $user->mail), $fileName);
                // Copiar el archivo a la carpeta "public/uploads"
                 $user->img = 'uploads/' . $user->mail . '/' . $fileName;
             }
@@ -288,7 +288,7 @@ class UserController extends Controller
             }
             $file = $request->file('img');
             $fileName = time() . '_' . $file->getClientOriginalName();
-            $file->move(base_path('../uploads/' . $user->mail), $fileName); // Copiar el archivo a la carpeta "public/uploads"
+            $file->move(public_path('uploads/' . $user->mail), $fileName); // Copiar el archivo a la carpeta "public/uploads"
             $user->img = 'uploads/' . $user->mail . '/' . $fileName;
         }
         $clave= $request->input('password');

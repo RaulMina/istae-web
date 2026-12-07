@@ -154,7 +154,7 @@ class ProyectoController extends Controller
 
                 $file = $request->file('img_autor');
                 $fileName = time() . '_' . $file->getClientOriginalName();
-                $file->move(base_path('../img_autor/' ."proyect"), $fileName); // Copiar el archivo a la carpeta "public/uploads"
+                $file->move(public_path('img_autor/proyect'), $fileName); // Copiar el archivo a la carpeta "public/uploads"
                 $Proyecto->img_autor = 'img_autor/' .  "proyect". '/' . $fileName;
             }
 
@@ -162,7 +162,7 @@ class ProyectoController extends Controller
 
                 $file = $request->file('file_proyect');
                 $fileName = time() . '_' . $file->getClientOriginalName();
-                $file->move(base_path('../uploads/' ."proyect"), $fileName); // Copiar el archivo a la carpeta "public/uploads"
+                $file->move(public_path('uploads/proyect'), $fileName); // Copiar el archivo a la carpeta "public/uploads"
                 $Proyecto->link_py = 'uploads/' .  "proyect". '/' . $fileName;
             }else{
                 $Proyecto->link_py =$request->input('link_py');
@@ -239,7 +239,7 @@ $datos =  Proyecto::findOrFail($id);
             }
                 $file = $request->file('img_autor');
                 $fileName = time() . '_' . $file->getClientOriginalName();
-                $file->move(base_path('../img_autor/' ."proyect"), $fileName); // Copiar el archivo a la carpeta "public/uploads"
+                $file->move(public_path('img_autor/proyect'), $fileName); // Copiar el archivo a la carpeta "public/uploads"
                 $Proyecto->img_autor = 'img_autor/' .  "proyect". '/' . $fileName;
             }
         
@@ -253,7 +253,7 @@ $datos =  Proyecto::findOrFail($id);
             }
             $file = $request->file('file_proyect');
             $fileName = time() . '_' . $file->getClientOriginalName();
-            $file->move(base_path('../uploads/' ."proyect"), $fileName); // Copiar el archivo a la carpeta "public/uploads"
+            $file->move(public_path('uploads/proyect'), $fileName); // Copiar el archivo a la carpeta "public/uploads"
             $Proyecto->link_py = 'uploads/' ."proyect" . '/' . $fileName;
         }else{
             if(!empty($request->input('link_py'))){
@@ -288,14 +288,14 @@ $datos =  Proyecto::findOrFail($id);
                 $dato = Proyecto::findOrFail($id);
 
                 if (!empty($dato->link_py)) {
-                    $rutaImagen = base_path('../'.$dato->link_py);
+                    $rutaImagen = public_path($dato->link_py);
                     if (File::exists($rutaImagen)) {
                         File::delete($rutaImagen); // Elimina la imagen
     
                     }
                 }
                 if (!empty($dato->img_autor)) {
-                    $rutaImagen = base_path('../'.$dato->img_autor);
+                    $rutaImagen = public_path($dato->img_autor);
                     if (File::exists($rutaImagen)) {
                         File::delete($rutaImagen); // Elimina la imagen
     
