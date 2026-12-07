@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Str;
+
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\Role;
@@ -200,10 +202,10 @@ class UserController extends Controller
             $user->state =$request->input('state');
             $user->id_roles =$request->input('id_roles');
             $user->password = Hash::make($request->input('password'));
-            if ($request->hasFile('img') && $request->file('img')->isValid()) {
+            if ($request->hasFile('img') && $request->file('img')->isValid() && in_array($request->file('img')->extension(), ['jpg', 'jpeg', 'png', 'webp'], true)) {
 
                 $file = $request->file('img');
-                $fileName = time() . '_' . $file->getClientOriginalName();
+                $fileName = time() . '_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $file->extension();
                 $file->move( public_path('uploads/' . $user->mail), $fileName);
                // Copiar el archivo a la carpeta "public/uploads"
                 $user->img = 'uploads/' . $user->mail . '/' . $fileName;
@@ -278,7 +280,7 @@ class UserController extends Controller
             $user->detalle =$request->input('detalle');
             $user->id_roles =$request->input('id_roles');
             $user->state=$request->input('state');
-        if ($request->hasFile('img') && $request->file('img')->isValid()) {
+        if ($request->hasFile('img') && $request->file('img')->isValid() && in_array($request->file('img')->extension(), ['jpg', 'jpeg', 'png', 'webp'], true)) {
             if (!empty($user->img)) {
                 $rutaImagen = public_path($user->img);
                 if (File::exists($rutaImagen)) {
@@ -287,7 +289,7 @@ class UserController extends Controller
                 }
             }
             $file = $request->file('img');
-            $fileName = time() . '_' . $file->getClientOriginalName();
+            $fileName = time() . '_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $file->extension();
             $file->move(public_path('uploads/' . $user->mail), $fileName); // Copiar el archivo a la carpeta "public/uploads"
             $user->img = 'uploads/' . $user->mail . '/' . $fileName;
         }
