@@ -147,6 +147,7 @@ class ProyectoController extends Controller
             'img_autor' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:5120',
             'file_proyect' => 'nullable|file|mimes:pdf|max:51200',
             'autoria' => 'nullable|in:Docente,Estudiante',
+            'autores' => 'nullable|string|max:1000',
         ]);
 
             $Proyecto = new Proyecto();
@@ -156,6 +157,7 @@ class ProyectoController extends Controller
             $Proyecto->id_users =$request->input('id_users');
             $Proyecto->tipo_trabajo =$request->input('tipo_trabajo');
             $Proyecto->autoria = $request->input('autoria', 'Docente');
+            $Proyecto->autores = $this->limpiarAutores($request->input('autores'));
 
           
              if ($request->hasFile('img_autor') && $request->file('img_autor')->isValid()) {
@@ -232,6 +234,7 @@ $datos =  Proyecto::findOrFail($id);
             'img_autor' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:5120',
             'file_proyect' => 'nullable|file|mimes:pdf|max:51200',
             'autoria' => 'nullable|in:Docente,Estudiante',
+            'autores' => 'nullable|string|max:1000',
         ]);
 
         $Proyecto = Proyecto::findOrFail($id);
@@ -243,6 +246,7 @@ $datos =  Proyecto::findOrFail($id);
 
         $Proyecto->tipo_trabajo =$request->input('tipo_trabajo');
         $Proyecto->autoria = $request->input('autoria', $Proyecto->autoria ?? 'Docente');
+        $Proyecto->autores = $this->limpiarAutores($request->input('autores'));
 
           
              if ($request->hasFile('img_autor') && $request->file('img_autor')->isValid()) {
@@ -336,6 +340,16 @@ $datos =  Proyecto::findOrFail($id);
     // login
 // esta funcion realiza una verificacion y un login
 
+    /**
+     * Normaliza la lista de autores: "Ana Pérez ,  Luis Díaz;Marta Ruiz" -> "Ana Pérez, Luis Díaz, Marta Ruiz".
+     */
+    private function limpiarAutores(?string $autores): ?string
+    {
+        $nombres = collect(preg_split('/[,;\n]+/', (string) $autores))
+            ->map(fn ($nombre) => trim(preg_replace('/\s+/', ' ', $nombre)))
+            ->filter()
+            ->values();
 
-
+        return $nombres->isEmpty() ? null : $nombres->implode(', ');
+    }
 }

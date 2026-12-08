@@ -74,10 +74,11 @@
                                 <input type="text" name="detalle_py" id="detalle_py" class="form-control" placeholder="" required autofocus>
                             </div>
 
-                      <div class="form-group " >
-                      <label for="img_autor">Foto autor (Opcional)</label>
-                      <input type="file" name="img_autor" class="form-control">
-                      </div>
+                            <div class="form-group mb-3">
+                                <label for="autores">Autores</label>
+                                <textarea name="autores" id="autores" class="form-control" rows="2" maxlength="1000" placeholder="Ej.: María Elizabeth Madrigal Arboleda, Víctor Aníbal Morillo Tasiguano">{{ old('autores') }}</textarea>
+                                <small class="form-text text-muted">Nombre y apellido de cada autor, separados por coma.</small>
+                            </div>
 
 
                            <!-- Selector de tipo -->

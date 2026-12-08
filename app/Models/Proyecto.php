@@ -15,6 +15,7 @@ class Proyecto extends Model
         'id_users',
         'tipo_trabajo',
         'autoria',
+        'autores',
         'img_autor',
         
     ];

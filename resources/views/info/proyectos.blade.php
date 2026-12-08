@@ -387,17 +387,9 @@
                                                  data-aos="fade-up"
                                                  data-aos-delay="{{ ($index % 2 + 1) * 100 }}">
                                             <div class="article-head">
-                                                @if (!empty($dato->img_autor))
-                                                    <img src="{{ asset($dato->img_autor) }}"
-                                                         alt="Autor del artículo"
-                                                         class="article-avatar"
-                                                         loading="lazy"
-                                                         onerror="this.replaceWith(Object.assign(document.createElement('span'), {className: 'article-icon', innerHTML: '<i class=&quot;bi bi-file-earmark-text&quot;></i>'}))">
-                                                @else
-                                                    <span class="article-icon" aria-hidden="true">
-                                                        <i class="bi bi-file-earmark-text"></i>
-                                                    </span>
-                                                @endif
+                                                <span class="article-icon" aria-hidden="true">
+                                                    <i class="bi bi-file-earmark-text"></i>
+                                                </span>
 
                                                 <div class="article-tags">
                                                     <span class="author-chip {{ $esEstudiante ? 'estudiante' : 'docente' }}">
@@ -413,6 +405,16 @@
                                             </div>
 
                                             <h3 class="article-title">{{ $dato->name_py }}</h3>
+
+                                            @if (!empty($dato->autores))
+                                                <div class="article-authors">
+                                                    <i class="bi bi-people-fill" aria-hidden="true"></i>
+                                                    <div>
+                                                        <small>Autores</small>
+                                                        {{ $dato->autores }}
+                                                    </div>
+                                                </div>
+                                            @endif
 
                                             @if (!empty($dato->detalle_py))
                                                 <p class="article-summary">{{ $dato->detalle_py }}</p>
@@ -1041,7 +1043,7 @@
         color: var(--default-color);
         font-size: 0.95rem;
         line-height: 1.7;
-        text-align: justify;
+        text-align: left;
     }
 
     .article-summary.is-open {
@@ -1192,6 +1194,34 @@
     .author-chip.estudiante {
         background-color: color-mix(in srgb, #16a34a, transparent 88%);
         color: #15803d;
+    }
+    .article-authors {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.55rem;
+        margin: -0.2rem 0 0.9rem;
+        padding: 0.6rem 0.8rem;
+        background-color: color-mix(in srgb, var(--accent-color), transparent 93%);
+        border-radius: 8px;
+        color: var(--heading-color);
+        font-size: 0.9rem;
+        font-weight: 600;
+        line-height: 1.5;
+    }
+
+    .article-authors i {
+        margin-top: 0.05rem;
+        color: var(--accent-color);
+        font-size: 1.05rem;
+    }
+
+    .article-authors small {
+        display: block;
+        color: color-mix(in srgb, var(--default-color), transparent 30%);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
     }
 </style>
 
