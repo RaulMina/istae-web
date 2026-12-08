@@ -44,7 +44,7 @@
       <th>Autoría</th>
       <th>Titulo</th>
       <th>Descripcion</th>
-      <th>Imagen de Autor</th>
+      <th>Autores</th>
       <th>link</th>
       <th>Editar</th>
      <th>Eliminar</th>
@@ -59,7 +59,7 @@
     <td>{{ $dato['tipo_trabajo'] === 'Artículos Científicos' ? ($dato['autoria'] ?? 'Docente') : '—' }}</td>
       <td><input type="text" value="{{ $dato['name_py'] }}"> </td>
       <td><input type="text" value=" {{ $dato['detalle_py'] }}"></td>
-      <td><img src="../../{{ $dato['img_autor'] }}" alt="Profile" class="rounded-circle img_tablerd" style="width:50px;"></td>
+      <td><input type="text" value="{{ $dato['autores'] }}"></td>
       <td><input type="text" value=" {{ $dato['link_py'] }}"></td>
       <td><a  class="btn btn-primary" href="{{route('proyectos.edit',$dato['id'])}}">EDIT<i class="ri-edit-box-line"></i></a></td>
     
